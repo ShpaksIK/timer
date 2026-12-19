@@ -1,0 +1,473 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Таймер до события</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            background: #0a0c0f;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            font-family: 'Segoe UI', 'SF Pro Display', 'Arial', sans-serif;
+            overflow: hidden;
+            position: relative;
+        }
+
+        body::before {
+            content: "";
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            background: radial-gradient(circle at 50% 30%, rgba(0, 180, 255, 0.08) 0%, transparent 70%);
+            pointer-events: none;
+            z-index: 0;
+        }
+
+        .jarvis-container {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            width: 100%;
+            max-width: 1200px;
+            padding: 1rem;
+            position: relative;
+            z-index: 2;
+            animation: float 6s ease-in-out infinite;
+        }
+
+        @keyframes float {
+            0%, 100% { transform: translateY(0px); }
+            50% { transform: translateY(-8px); }
+        }
+
+        .event-title {
+            text-align: center;
+            margin-bottom: 2.5rem;
+            position: relative;
+        }
+
+        .event-title h1 {
+            font-size: 2.2rem;
+            font-weight: 300;
+            letter-spacing: 6px;
+            text-transform: uppercase;
+            color: #a8e4ff;
+            text-shadow: 
+                0 0 10px rgba(0, 200, 255, 0.7),
+                0 0 30px rgba(0, 150, 255, 0.4),
+                0 0 60px rgba(0, 100, 255, 0.2);
+            animation: pulseText 2.8s infinite alternate;
+            font-family: 'Segoe UI', 'Arial', sans-serif;
+            word-break: break-word;
+        }
+
+        @keyframes pulseText {
+            0% { text-shadow: 0 0 8px rgba(0, 200, 255, 0.6), 0 0 25px rgba(0, 160, 255, 0.3), 0 0 50px rgba(0, 100, 255, 0.1); }
+            100% { text-shadow: 0 0 16px rgba(0, 220, 255, 1), 0 0 40px rgba(0, 180, 255, 0.7), 0 0 80px rgba(0, 120, 255, 0.4); }
+        }
+
+        .event-title::after {
+            content: "";
+            display: block;
+            width: 120px;
+            height: 1px;
+            margin: 0.8rem auto 0;
+            background: linear-gradient(90deg, transparent, #2db8ff, #9de0ff, #2db8ff, transparent);
+            filter: blur(1px);
+            animation: linePulse 3s infinite alternate;
+        }
+
+        @keyframes linePulse {
+            0% { opacity: 0.4; width: 80px; }
+            100% { opacity: 1; width: 180px; }
+        }
+
+        .timer-wrapper {
+            position: relative;
+            width: 460px;
+            height: 460px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 0 auto;
+            filter: drop-shadow(0 0 20px rgba(0, 200, 255, 0.3));
+        }
+
+        .ring-1, .ring-2, .ring-3, .ring-4 {
+            position: absolute;
+            border-radius: 50%;
+            border: 2px solid transparent;
+            box-shadow: 0 0 20px rgba(0, 200, 255, 0.3);
+        }
+
+        .ring-1 {
+            width: 100%;
+            height: 100%;
+            border-top-color: #2db8ff;
+            border-right-color: #2db8ff;
+            animation: rotate1 8s linear infinite;
+            opacity: 0.9;
+            filter: blur(0.5px);
+        }
+
+        .ring-2 {
+            width: 88%;
+            height: 88%;
+            border-bottom-color: #7fe0ff;
+            border-left-color: #7fe0ff;
+            animation: rotate2 12s linear infinite reverse;
+            opacity: 0.7;
+            filter: blur(0.3px);
+        }
+
+        .ring-3 {
+            width: 76%;
+            height: 76%;
+            border-top-color: #1a8cff;
+            border-right-color: #1a8cff;
+            animation: rotate3 16s linear infinite;
+            opacity: 0.5;
+            border-width: 1.5px;
+            filter: blur(0.7px);
+        }
+
+        .ring-4 {
+            width: 64%;
+            height: 64%;
+            border-bottom-color: #b0eaff;
+            border-left-color: #b0eaff;
+            animation: rotate4 20s linear infinite reverse;
+            opacity: 0.4;
+            border-width: 1px;
+            filter: blur(1px);
+        }
+
+        @keyframes rotate1 { 
+            0% { transform: rotate(0deg); } 
+            100% { transform: rotate(360deg); } 
+        }
+        @keyframes rotate2 { 
+            0% { transform: rotate(0deg); } 
+            100% { transform: rotate(360deg); } 
+        }
+        @keyframes rotate3 { 
+            0% { transform: rotate(0deg); } 
+            100% { transform: rotate(360deg); } 
+        }
+        @keyframes rotate4 { 
+            0% { transform: rotate(0deg); } 
+            100% { transform: rotate(360deg); } 
+        }
+
+        .timer-center {
+            position: relative;
+            width: 82%;
+            height: 82%;
+            border-radius: 50%;
+            background: radial-gradient(circle at 50% 40%, #0e1a24, #020507);
+            box-shadow: 
+                inset 0 0 60px rgba(0, 180, 255, 0.25),
+                0 0 60px rgba(0, 160, 255, 0.2),
+                0 0 120px rgba(0, 100, 255, 0.1);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            backdrop-filter: blur(2px);
+            border: 1px solid rgba(45, 184, 255, 0.3);
+            animation: coreGlow 4s infinite alternate;
+            padding: 0 0.5rem;
+        }
+
+        @keyframes coreGlow {
+            0% { box-shadow: inset 0 0 40px rgba(0, 180, 255, 0.2), 0 0 40px rgba(0, 150, 255, 0.2), 0 0 80px rgba(0, 100, 255, 0.1); }
+            100% { box-shadow: inset 0 0 80px rgba(0, 220, 255, 0.45), 0 0 70px rgba(0, 200, 255, 0.4), 0 0 140px rgba(0, 140, 255, 0.25); }
+        }
+
+        .timer-digits {
+            font-family: 'Segoe UI', 'SF Mono', 'Fira Code', monospace;
+            font-size: clamp(1.4rem, 5.5vw, 2.5rem);
+            font-weight: 400;
+            color: #c0ecff;
+            text-shadow: 
+                0 0 12px #00b4ff,
+                0 0 30px #0088ff,
+                0 0 50px #0055cc;
+            letter-spacing: 0.08em;
+            line-height: 1.2;
+            display: flex;
+            flex-wrap: nowrap;
+            justify-content: center;
+            align-items: baseline;
+            gap: 0.05em;
+            animation: digitsPulse 1.8s infinite alternate;
+            white-space: nowrap;
+            width: 100%;
+        }
+
+        @keyframes digitsPulse {
+            0% { text-shadow: 0 0 8px #00b4ff, 0 0 20px #0088ff, 0 0 40px #0044aa; }
+            100% { text-shadow: 0 0 18px #7fe0ff, 0 0 45px #00aaff, 0 0 80px #0066dd; }
+        }
+
+        .timer-digits .sep {
+            font-size: 0.8em;
+            opacity: 0.8;
+            margin: 0 0.05em;
+            color: #6ec8ff;
+            text-shadow: 0 0 10px #00aaff;
+            animation: sepBlink 1.2s infinite alternate;
+        }
+
+        @keyframes sepBlink {
+            0% { opacity: 0.4; }
+            100% { opacity: 1; }
+        }
+
+        /* подпись под таймером */
+        .timer-label {
+            font-size: clamp(0.5rem, 1.6vw, 0.7rem);
+            letter-spacing: 0.35em;
+            text-transform: uppercase;
+            color: #6b9eb0;
+            margin-top: 0.6rem;
+            opacity: 0.8;
+            text-shadow: 0 0 8px rgba(0, 180, 255, 0.5);
+            font-weight: 300;
+            white-space: nowrap;
+        }
+
+        .finished-message {
+            display: none;
+            font-size: clamp(1.2rem, 4.5vw, 2.2rem);
+            font-weight: 400;
+            letter-spacing: 0.3em;
+            color: #b0f0ff;
+            text-shadow: 
+                0 0 20px #00ddff,
+                0 0 60px #0099ff,
+                0 0 100px #0055aa;
+            animation: finalGlow 1.5s infinite alternate;
+            text-transform: uppercase;
+            text-align: center;
+            line-height: 1.4;
+            font-family: 'Segoe UI', 'Arial', sans-serif;
+        }
+
+        @keyframes finalGlow {
+            0% { text-shadow: 0 0 15px #00ddff, 0 0 40px #0088ff, 0 0 80px #0044aa; }
+            100% { text-shadow: 0 0 35px #b0f0ff, 0 0 80px #00aaff, 0 0 140px #0066dd; }
+        }
+
+        .finished-message.active {
+            display: block;
+        }
+
+        .spark {
+            position: absolute;
+            width: 3px;
+            height: 3px;
+            background: #7fe0ff;
+            border-radius: 50%;
+            box-shadow: 0 0 12px #00b4ff, 0 0 25px #0088ff;
+            opacity: 0;
+            animation: sparkFly 5s infinite;
+            pointer-events: none;
+        }
+
+        @keyframes sparkFly {
+            0% { opacity: 0; transform: translate(0, 0) scale(1); }
+            15% { opacity: 1; }
+            80% { opacity: 0.6; }
+            100% { opacity: 0; transform: translate(var(--tx), var(--ty)) scale(0.2); }
+        }
+
+        @media (max-width: 600px) {
+            .event-title h1 {
+                font-size: 1.5rem;
+                letter-spacing: 4px;
+            }
+            .event-title {
+                margin-bottom: 1.5rem;
+            }
+            .timer-wrapper {
+                width: 320px;
+                height: 320px;
+            }
+            .timer-digits {
+                font-size: 1.7rem;
+                letter-spacing: 0.05em;
+            }
+            .timer-label {
+                letter-spacing: 0.2em;
+                font-size: 0.55rem;
+            }
+            .finished-message {
+                font-size: 1.3rem;
+                letter-spacing: 0.2em;
+            }
+        }
+
+        @media (max-width: 420px) {
+            .event-title h1 {
+                font-size: 1.2rem;
+                letter-spacing: 3px;
+            }
+            .event-title {
+                margin-bottom: 1rem;
+            }
+            .timer-wrapper {
+                width: 270px;
+                height: 270px;
+            }
+            .timer-digits {
+                font-size: 1.4rem;
+                letter-spacing: 0.03em;
+            }
+            .timer-label {
+                letter-spacing: 0.15em;
+                font-size: 0.5rem;
+                margin-top: 0.4rem;
+            }
+            .finished-message {
+                font-size: 1.1rem;
+                letter-spacing: 0.15em;
+            }
+        }
+
+        @media (max-width: 340px) {
+            .timer-wrapper {
+                width: 240px;
+                height: 240px;
+            }
+            .timer-digits {
+                font-size: 1.2rem;
+            }
+            .event-title h1 {
+                font-size: 1rem;
+                letter-spacing: 2px;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="jarvis-container">
+        <div class="event-title">
+            <h1>До особого события</h1>
+        </div>
+
+        <div class="timer-wrapper" id="timerWrapper">
+            <div class="ring-1"></div>
+            <div class="ring-2"></div>
+            <div class="ring-3"></div>
+            <div class="ring-4"></div>
+
+            <div class="timer-center" id="timerCenter">
+                <div class="timer-digits" id="timerDigits"></div>
+                <div class="timer-label" id="timerLabel">дней · часов · минут · секунд</div>
+                <div class="finished-message" id="finishedMessage">вы дождались!</div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        (function() {
+            const targetDate = new Date(2027, 2, 1, 0, 0, 0);
+
+            const timerDigitsEl = document.getElementById('timerDigits');
+            const timerLabelEl = document.getElementById('timerLabel');
+            const finishedMessageEl = document.getElementById('finishedMessage');
+            const timerCenterEl = document.getElementById('timerCenter');
+
+            const pad = (num) => String(num).padStart(2, '0');
+
+            function createSparks() {
+                const wrapper = document.getElementById('timerWrapper');
+                const sparkCount = 14;
+                for (let i = 0; i < sparkCount; i++) {
+                    const spark = document.createElement('div');
+                    spark.classList.add('spark');
+
+                    const angle = Math.random() * Math.PI * 2;
+                    const radius = 80 + Math.random() * 180;
+                    const startX = 230 + Math.cos(angle) * radius;
+                    const startY = 230 + Math.sin(angle) * radius;
+                    spark.style.left = startX + 'px';
+                    spark.style.top = startY + 'px';
+
+                    const tx = (Math.random() - 0.5) * 200;
+                    const ty = (Math.random() - 0.5) * 200;
+                    spark.style.setProperty('--tx', tx + 'px');
+                    spark.style.setProperty('--ty', ty + 'px');
+
+                    spark.style.animationDelay = (Math.random() * 5) + 's';
+                    spark.style.animationDuration = (3 + Math.random() * 4) + 's';
+                    spark.style.width = (2 + Math.random() * 4) + 'px';
+                    spark.style.height = spark.style.width;
+                    wrapper.appendChild(spark);
+                }
+            }
+
+            function updateTimer() {
+                const now = new Date();
+                const diff = targetDate - now;
+
+                if (diff <= 0) {
+                    timerDigitsEl.style.display = 'none';
+                    timerLabelEl.style.display = 'none';
+                    finishedMessageEl.classList.add('active');
+                    timerCenterEl.style.animation = 'coreGlow 4s infinite alternate, finalCore 2s infinite alternate';
+                    clearInterval(intervalId);
+                    return;
+                }
+
+                timerDigitsEl.style.display = 'flex';
+                timerLabelEl.style.display = 'block';
+                finishedMessageEl.classList.remove('active');
+
+                const days = Math.floor(diff / (1000 * 60 * 60 * 24));
+                const hours = Math.floor((diff % (1000 * 60 * 60 * 24)) / (1000 * 60 * 60));
+                const minutes = Math.floor((diff % (1000 * 60 * 60)) / (1000 * 60));
+                const seconds = Math.floor((diff % (1000 * 60)) / 1000);
+
+                const daysStr = pad(days);
+                const hoursStr = pad(hours);
+                const minutesStr = pad(minutes);
+                const secondsStr = pad(seconds);
+
+                timerDigitsEl.innerHTML = `
+                    ${daysStr}<span class="sep">:</span>${hoursStr}<span class="sep">:</span>${minutesStr}<span class="sep">:</span>${secondsStr}
+                `;
+            }
+
+            createSparks();
+
+            updateTimer();
+            const intervalId = setInterval(updateTimer, 1000);
+
+            window.addEventListener('load', () => {
+                timerCenterEl.style.opacity = '0';
+                timerCenterEl.style.transform = 'scale(0.9)';
+                setTimeout(() => {
+                    timerCenterEl.style.transition = 'opacity 1.2s ease, transform 1.2s ease';
+                    timerCenterEl.style.opacity = '1';
+                    timerCenterEl.style.transform = 'scale(1)';
+                }, 100);
+            });
+
+            // ЗДЕСЬ ТЫ НИЧЕГО НЕ НАЙДЕШЬ! Просто жди :)
+        })();
+    </script>
+</body>
+</html>
